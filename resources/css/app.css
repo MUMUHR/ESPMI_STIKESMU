@@ -30,6 +30,16 @@
         cursor: not-allowed;
     }
 
+    input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='hidden']),
+    select,
+    textarea {
+        @apply px-3.5 py-2.5;
+    }
+
+    select {
+        @apply pr-9;
+    }
+
     [x-cloak] {
         display: none !important;
     }

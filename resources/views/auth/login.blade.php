@@ -48,14 +48,26 @@
         {{-- Kanan: Form Masuk --}}
         <main class="flex flex-col justify-center px-6 py-12 sm:px-12 lg:px-16">
             <div class="mx-auto w-full max-w-md">
-                <a href="{{ route('landing') }}" class="inline-flex items-center text-xs font-semibold text-[#008B3D] hover:underline">
+                <a href="{{ route('landing') }}" class="inline-flex p-3  items-center text-xs bg-[#008B3D] rounded-lg font-semibold  text-white ">
                     &lsaquo; Kembali ke Beranda e-SPMI
                 </a>
 
                 <h2 class="mt-6 text-2xl font-bold tracking-tight text-slate-900">Masuk ke Akun</h2>
                 <p class="mt-1 text-sm text-slate-600">Masukkan email atau NIDN/NIP dan password untuk melanjutkan.</p>
 
-                <form method="POST" action="{{ route('login') }}" class="mt-7 space-y-5" x-data="{ submitted: false }" @submit.prevent="submitted = true">
+                @if(session('success'))
+                    <div class="mt-5 rounded-lg border border-emerald-200 bg-emerald-50 p-3.5 text-sm text-emerald-800" role="status">
+                        {{ session('success') }}
+                    </div>
+                @endif
+
+                @if($errors->any())
+                    <div class="mt-5 rounded-lg border border-red-200 bg-red-50 p-3.5 text-sm text-red-800" role="alert">
+                        {{ $errors->first() }}
+                    </div>
+                @endif
+
+                <form method="POST" action="{{ route('login.post') }}" class="mt-7 space-y-5">
                     @csrf
                     <div>
                         <label for="login" class="block text-sm font-medium text-slate-700">Email atau NIDN/NIP</label>
@@ -63,10 +75,12 @@
                             id="login"
                             name="login"
                             type="text"
+                            value="{{ old('login') }}"
                             required
+                            autofocus
                             autocomplete="username"
                             placeholder="Contoh: lpm@stikesmu.ac.id"
-                            class="mt-1.5 block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-[#008B3D] focus:ring-[#008B3D]"
+                            class="mt-1.5 p-3 block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-[#008B3D] focus:ring-[#008B3D]"
                         >
                     </div>
 
@@ -79,7 +93,7 @@
                             required
                             autocomplete="current-password"
                             placeholder="Masukkan password"
-                            class="mt-1.5 block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-[#008B3D] focus:ring-[#008B3D]"
+                            class="mt-1.5 p-3 block w-full rounded-lg border-slate-300 text-sm shadow-sm focus:border-[#008B3D] focus:ring-[#008B3D]"
                         >
                     </div>
 
@@ -94,10 +108,6 @@
                     >
                         MASUK
                     </button>
-
-                    <div x-show="submitted" x-cloak class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-800">
-                        Proses autentikasi backend (POST /login &amp; Dashboard RBAC) akan diaktifkan pada tahap berikutnya setelah landing page disetujui.
-                    </div>
                 </form>
 
                 <p class="mt-6 text-center text-xs text-slate-500">
@@ -106,5 +116,30 @@
             </div>
         </main>
     </div>
+
+    <script>
+        window.addEventListener('load', () => {
+            if (!window.Swal) return;
+            @if(session('success'))
+                window.Swal.fire({
+                    icon: 'success',
+                    title: 'Berhasil!',
+                    text: @json(session('success')),
+                    confirmButtonColor: '#008B3D',
+                    confirmButtonText: 'OK',
+                    timer: 3000,
+                    timerProgressBar: true,
+                });
+            @endif
+            @if($errors->any())
+                window.Swal.fire({
+                    icon: 'error',
+                    title: 'Gagal Masuk',
+                    text: @json($errors->first()),
+                    confirmButtonColor: '#13522D',
+                });
+            @endif
+        });
+    </script>
 </body>
 </html>
